@@ -1,0 +1,746 @@
+-- [[ HALO INTERNAL v7.0 - HUB COM SIDEBAR PROFISSIONAL + MOUSE BUTTONS V2 ]] --
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local CoreGui = game:GetService("CoreGui")
+local lp = Players.LocalPlayer
+local mouse = lp:GetMouse()
+local cam = workspace.CurrentCamera
+
+-- CONFIGURAÇÕES GLOBAIS
+local Config = {
+    Aimbot = false,
+    Smoothness = 0.1,
+    ESP = false,
+    HitboxActive = false,
+    HitboxSize = 2,
+    AimbotKeybind = "E",  -- Keybind padrão: E
+    Visible = true,
+    Theme = "Dark",
+    CurrentTab = "Aimbot"
+}
+
+-- PALETA DE CORES (Tema Burgundy/Marrom)
+local Colors = {
+    Primary = Color3.fromRGB(139, 0, 0),         -- Vermelho escuro (Burgundy)
+    Secondary = Color3.fromRGB(178, 34, 34),    -- Firebrick
+    Accent = Color3.fromRGB(220, 20, 60),       -- Crimson
+    Dark = Color3.fromRGB(20, 20, 20),          -- Fundo muito escuro
+    Darker = Color3.fromRGB(15, 15, 15),        -- Fundo ultra escuro
+    Text = Color3.fromRGB(255, 255, 255),       -- Branco
+    TextDim = Color3.fromRGB(180, 180, 180),    -- Cinza claro
+    Green = Color3.fromRGB(50, 200, 100),       -- Verde
+    Red = Color3.fromRGB(220, 50, 50),          -- Vermelho
+    Background = Color3.fromRGB(25, 25, 25),    -- Fundo do painel
+    Yellow = Color3.fromRGB(255, 200, 0),       -- Amarelo (para keybind)
+}
+
+-- --- CRIAÇÃO DA INTERFACE PRINCIPAL ---
+local sg = Instance.new("ScreenGui")
+sg.Name = "HALO_Interface_V7"
+sg.ResetOnSpawn = false
+if gethui then sg.Parent = gethui() else sg.Parent = CoreGui end
+
+-- Painel Principal
+local MainPanel = Instance.new("Frame", sg)
+MainPanel.Size = UDim2.new(0, 900, 0, 650)
+MainPanel.Position = UDim2.new(0.5, -450, 0.3, 0)
+MainPanel.BackgroundColor3 = Colors.Background
+MainPanel.BorderSizePixel = 0
+MainPanel.Active = true
+MainPanel.Draggable = true
+
+local Stroke = Instance.new("UIStroke", MainPanel)
+Stroke.Color = Colors.Primary
+Stroke.Thickness = 2
+
+local Corner = Instance.new("UICorner", MainPanel)
+Corner.CornerRadius = UDim.new(0, 15)
+
+-- === ANIMAÇÃO DE ABERTURA (DENTRO DO PAINEL) ===
+local AnimationOverlay = Instance.new("Frame", MainPanel)
+AnimationOverlay.Size = UDim2.new(1, 0, 1, 0)
+AnimationOverlay.BackgroundColor3 = Colors.Background
+AnimationOverlay.BorderSizePixel = 0
+AnimationOverlay.ZIndex = 50
+
+-- Logo animado
+local AnimationLogo = Instance.new("TextLabel", AnimationOverlay)
+AnimationLogo.Size = UDim2.new(1, 0, 0.4, 0)
+AnimationLogo.Position = UDim2.new(0, 0, 0.2, 0)
+AnimationLogo.BackgroundTransparency = 1
+AnimationLogo.Text = "⚡"
+AnimationLogo.TextColor3 = Colors.Primary
+AnimationLogo.Font = Enum.Font.GothamBold
+AnimationLogo.TextSize = 80
+AnimationLogo.TextScaled = true
+AnimationLogo.ZIndex = 51
+
+-- Texto HALO
+local AnimationText = Instance.new("TextLabel", AnimationOverlay)
+AnimationText.Size = UDim2.new(1, 0, 0.3, 0)
+AnimationText.Position = UDim2.new(0, 0, 0.45, 0)
+AnimationText.BackgroundTransparency = 1
+AnimationText.Text = "HALO"
+AnimationText.TextColor3 = Colors.Primary
+AnimationText.Font = Enum.Font.GothamBold
+AnimationText.TextSize = 40
+AnimationText.TextScaled = true
+AnimationText.ZIndex = 51
+
+-- Versão
+local AnimationVersion = Instance.new("TextLabel", AnimationOverlay)
+AnimationVersion.Size = UDim2.new(1, 0, 0.15, 0)
+AnimationVersion.Position = UDim2.new(0, 0, 0.75, 0)
+AnimationVersion.BackgroundTransparency = 1
+AnimationVersion.Text = "v7.0"
+AnimationVersion.TextColor3 = Colors.TextDim
+AnimationVersion.Font = Enum.Font.Gotham
+AnimationVersion.TextSize = 16
+AnimationVersion.TextScaled = true
+AnimationVersion.ZIndex = 51
+
+-- === SIDEBAR ===
+local Sidebar = Instance.new("Frame", MainPanel)
+Sidebar.Size = UDim2.new(0, 180, 1, 0)
+Sidebar.BackgroundColor3 = Colors.Darker
+Sidebar.BorderSizePixel = 0
+
+local SidebarCorner = Instance.new("UICorner", Sidebar)
+SidebarCorner.CornerRadius = UDim.new(0, 15)
+
+local SidebarStroke = Instance.new("UIStroke", Sidebar)
+SidebarStroke.Color = Colors.Primary
+SidebarStroke.Thickness = 1
+
+-- Logo/Título na Sidebar
+local LogoLabel = Instance.new("TextLabel", Sidebar)
+LogoLabel.Size = UDim2.new(1, 0, 0, 50)
+LogoLabel.BackgroundColor3 = Colors.Primary
+LogoLabel.BorderSizePixel = 0
+LogoLabel.Text = "⚡ HALO"
+LogoLabel.TextColor3 = Colors.Text
+LogoLabel.Font = Enum.Font.GothamBold
+LogoLabel.TextSize = 16
+
+local LogoCorner = Instance.new("UICorner", LogoLabel)
+LogoCorner.CornerRadius = UDim.new(0, 15)
+
+-- ScrollingFrame para botões da sidebar
+local SidebarScroll = Instance.new("ScrollingFrame", Sidebar)
+SidebarScroll.Size = UDim2.new(1, 0, 1, -50)
+SidebarScroll.Position = UDim2.new(0, 0, 0, 50)
+SidebarScroll.BackgroundTransparency = 1
+SidebarScroll.BorderSizePixel = 0
+SidebarScroll.ScrollBarThickness = 4
+SidebarScroll.ScrollBarImageColor3 = Colors.Primary
+
+local SidebarLayout = Instance.new("UIListLayout", SidebarScroll)
+SidebarLayout.Padding = UDim.new(0, 5)
+SidebarLayout.SortOrder = Enum.SortOrder.LayoutOrder
+SidebarLayout.FillDirection = Enum.FillDirection.Vertical
+
+-- === ÁREA PRINCIPAL DE CONTEÚDO ===
+local ContentArea = Instance.new("Frame", MainPanel)
+ContentArea.Size = UDim2.new(1, -180, 1, 0)
+ContentArea.Position = UDim2.new(0, 180, 0, 0)
+ContentArea.BackgroundColor3 = Colors.Dark
+ContentArea.BorderSizePixel = 0
+
+-- Header da área de conteúdo
+local ContentHeader = Instance.new("Frame", ContentArea)
+ContentHeader.Size = UDim2.new(1, 0, 0, 60)
+ContentHeader.BackgroundColor3 = Colors.Darker
+ContentHeader.BorderSizePixel = 0
+
+local HeaderLabel = Instance.new("TextLabel", ContentHeader)
+HeaderLabel.Size = UDim2.new(1, -20, 1, 0)
+HeaderLabel.Position = UDim2.new(0, 10, 0, 0)
+HeaderLabel.BackgroundTransparency = 1
+HeaderLabel.Text = "Aimbot"
+HeaderLabel.TextColor3 = Colors.Primary
+HeaderLabel.Font = Enum.Font.GothamBold
+HeaderLabel.TextSize = 18
+HeaderLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+-- Botão fechar
+local CloseBtn = Instance.new("TextButton", ContentHeader)
+CloseBtn.Size = UDim2.new(0, 35, 0, 35)
+CloseBtn.Position = UDim2.new(1, -45, 0.5, -17)
+CloseBtn.BackgroundColor3 = Colors.Red
+CloseBtn.TextColor3 = Colors.Text
+CloseBtn.Font = Enum.Font.GothamBold
+CloseBtn.TextSize = 16
+CloseBtn.Text = "×"
+CloseBtn.BorderSizePixel = 0
+
+local CloseBtnCorner = Instance.new("UICorner", CloseBtn)
+CloseBtnCorner.CornerRadius = UDim.new(0, 8)
+
+CloseBtn.MouseButton1Click:Connect(function()
+    MainPanel.Visible = false
+end)
+
+-- ScrollingFrame para conteúdo
+local ScrollFrame = Instance.new("ScrollingFrame", ContentArea)
+ScrollFrame.Size = UDim2.new(1, 0, 1, -60)
+ScrollFrame.Position = UDim2.new(0, 0, 0, 60)
+ScrollFrame.BackgroundTransparency = 1
+ScrollFrame.BorderSizePixel = 0
+ScrollFrame.ScrollBarThickness = 6
+ScrollFrame.ScrollBarImageColor3 = Colors.Primary
+ScrollFrame.CanvasSize = UDim2.new(0, 0, 0, 0)
+
+local UIListLayout = Instance.new("UIListLayout", ScrollFrame)
+UIListLayout.Padding = UDim.new(0, 15)
+UIListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+UIListLayout.FillDirection = Enum.FillDirection.Vertical
+
+-- --- FUNÇÕES DE CRIAÇÃO DE ELEMENTOS ---
+
+local function createSectionLabel(text)
+    local label = Instance.new("TextLabel", ScrollFrame)
+    label.Size = UDim2.new(1, -20, 0, 30)
+    label.BackgroundTransparency = 1
+    label.Text = "📌 " .. text
+    label.TextColor3 = Colors.Primary
+    label.Font = Enum.Font.GothamBold
+    label.TextSize = 12
+    label.TextXAlignment = Enum.TextXAlignment.Left
+    label.BorderSizePixel = 0
+    
+    return label
+end
+
+local function createToggleButton(name, icon, configKey, description)
+    local container = Instance.new("Frame", ScrollFrame)
+    container.Size = UDim2.new(1, -20, 0, 65)
+    container.BackgroundColor3 = Colors.Darker
+    container.BorderSizePixel = 0
+    
+    local cornerContainer = Instance.new("UICorner", container)
+    cornerContainer.CornerRadius = UDim.new(0, 10)
+    
+    local strokeContainer = Instance.new("UIStroke", container)
+    strokeContainer.Color = Colors.Primary
+    strokeContainer.Thickness = 1
+    
+    -- Label com descrição
+    local labelFrame = Instance.new("Frame", container)
+    labelFrame.Size = UDim2.new(1, -70, 1, 0)
+    labelFrame.Position = UDim2.new(0, 10, 0, 0)
+    labelFrame.BackgroundTransparency = 1
+    
+    local mainLabel = Instance.new("TextLabel", labelFrame)
+    mainLabel.Size = UDim2.new(1, 0, 0.5, 0)
+    mainLabel.Position = UDim2.new(0, 0, 0, 5)
+    mainLabel.Text = icon .. " " .. name
+    mainLabel.TextColor3 = Colors.Text
+    mainLabel.Font = Enum.Font.GothamBold
+    mainLabel.TextSize = 11
+    mainLabel.BackgroundTransparency = 1
+    mainLabel.TextXAlignment = Enum.TextXAlignment.Left
+    
+    local descLabel = Instance.new("TextLabel", labelFrame)
+    descLabel.Size = UDim2.new(1, 0, 0.5, 0)
+    descLabel.Position = UDim2.new(0, 0, 0.5, 0)
+    descLabel.Text = description
+    descLabel.TextColor3 = Colors.TextDim
+    descLabel.Font = Enum.Font.Gotham
+    descLabel.TextSize = 8
+    descLabel.BackgroundTransparency = 1
+    descLabel.TextXAlignment = Enum.TextXAlignment.Left
+    
+    -- Toggle Button
+    local toggleBtn = Instance.new("TextButton", container)
+    toggleBtn.Size = UDim2.new(0, 55, 0, 38)
+    toggleBtn.Position = UDim2.new(1, -60, 0.5, -19)
+    toggleBtn.Font = Enum.Font.GothamBold
+    toggleBtn.TextSize = 10
+    toggleBtn.BorderSizePixel = 0
+    
+    local toggleCorner = Instance.new("UICorner", toggleBtn)
+    toggleCorner.CornerRadius = UDim.new(0, 8)
+    
+    local function updateToggle()
+        toggleBtn.Text = Config[configKey] and "ON" or "OFF"
+        toggleBtn.BackgroundColor3 = Config[configKey] and Colors.Green or Colors.Red
+        toggleBtn.TextColor3 = Colors.Text
+        strokeContainer.Color = Config[configKey] and Colors.Green or Colors.Primary
+    end
+    
+    toggleBtn.MouseButton1Click:Connect(function()
+        Config[configKey] = not Config[configKey]
+        updateToggle()
+    end)
+    
+    updateToggle()
+    return container
+end
+
+local function createKeybindButton(name, icon, configKey, description)
+    local container = Instance.new("Frame", ScrollFrame)
+    container.Size = UDim2.new(1, -20, 0, 65)
+    container.BackgroundColor3 = Colors.Darker
+    container.BorderSizePixel = 0
+    
+    local cornerContainer = Instance.new("UICorner", container)
+    cornerContainer.CornerRadius = UDim.new(0, 10)
+    
+    local strokeContainer = Instance.new("UIStroke", container)
+    strokeContainer.Color = Colors.Primary
+    strokeContainer.Thickness = 1
+    
+    -- Label com descrição
+    local labelFrame = Instance.new("Frame", container)
+    labelFrame.Size = UDim2.new(1, -70, 1, 0)
+    labelFrame.Position = UDim2.new(0, 10, 0, 0)
+    labelFrame.BackgroundTransparency = 1
+    
+    local mainLabel = Instance.new("TextLabel", labelFrame)
+    mainLabel.Size = UDim2.new(1, 0, 0.5, 0)
+    mainLabel.Position = UDim2.new(0, 0, 0, 5)
+    mainLabel.Text = icon .. " " .. name
+    mainLabel.TextColor3 = Colors.Text
+    mainLabel.Font = Enum.Font.GothamBold
+    mainLabel.TextSize = 11
+    mainLabel.BackgroundTransparency = 1
+    mainLabel.TextXAlignment = Enum.TextXAlignment.Left
+    
+    local descLabel = Instance.new("TextLabel", labelFrame)
+    descLabel.Size = UDim2.new(1, 0, 0.5, 0)
+    descLabel.Position = UDim2.new(0, 0, 0.5, 0)
+    descLabel.Text = description
+    descLabel.TextColor3 = Colors.TextDim
+    descLabel.Font = Enum.Font.Gotham
+    descLabel.TextSize = 8
+    descLabel.BackgroundTransparency = 1
+    descLabel.TextXAlignment = Enum.TextXAlignment.Left
+    
+    -- Keybind Button
+    local keybindBtn = Instance.new("TextButton", container)
+    keybindBtn.Size = UDim2.new(0, 55, 0, 38)
+    keybindBtn.Position = UDim2.new(1, -60, 0.5, -19)
+    keybindBtn.Font = Enum.Font.GothamBold
+    keybindBtn.TextSize = 9
+    keybindBtn.BorderSizePixel = 0
+    keybindBtn.BackgroundColor3 = Colors.Yellow
+    keybindBtn.TextColor3 = Color3.fromRGB(0, 0, 0)
+    
+    local keybindCorner = Instance.new("UICorner", keybindBtn)
+    keybindCorner.CornerRadius = UDim.new(0, 8)
+    
+    -- Converter tecla para string legível
+    local function getKeyName(key)
+        local keyNames = {
+            ["E"] = "E",
+            ["Q"] = "Q",
+            ["R"] = "R",
+            ["T"] = "T",
+            ["F"] = "F",
+            ["Z"] = "Z",
+            ["X"] = "X",
+            ["C"] = "C",
+            ["V"] = "V",
+            ["G"] = "G",
+            ["H"] = "H",
+            ["Space"] = "SPC",
+            ["Shift"] = "SHFT",
+            ["MB4"] = "M4",
+            ["MB5"] = "M5",
+        }
+        return keyNames[key] or key
+    end
+    
+    local function updateKeybind()
+        keybindBtn.Text = getKeyName(Config[configKey])
+    end
+    
+    local listening = false
+    keybindBtn.MouseButton1Click:Connect(function()
+        listening = not listening
+        if listening then
+            keybindBtn.Text = "..."
+            keybindBtn.BackgroundColor3 = Colors.Red
+            print("Esperando por keybind... Pressione uma tecla ou botão do mouse!")
+            
+            -- Esperar por teclado
+            local keyboardConnection
+            keyboardConnection = UserInputService.InputBegan:Connect(function(input, gameProcessed)
+                if gameProcessed then return end
+                if input.UserInputType == Enum.UserInputType.Keyboard then
+                    local keyName = tostring(input.KeyCode):match("%.(.+)")
+                    Config[configKey] = keyName
+                    listening = false
+                    keyboardConnection:Disconnect()
+                    updateKeybind()
+                    keybindBtn.BackgroundColor3 = Colors.Yellow
+                    print("Keybind configurado para: " .. keyName)
+                end
+            end)
+        else
+            updateKeybind()
+            keybindBtn.BackgroundColor3 = Colors.Yellow
+        end
+    end)
+    
+    updateKeybind()
+    return container
+end
+
+local function createSlider(name, icon, min, max, configKey, description)
+    local container = Instance.new("Frame", ScrollFrame)
+    container.Size = UDim2.new(1, -20, 0, 95)
+    container.BackgroundColor3 = Colors.Darker
+    container.BorderSizePixel = 0
+    
+    local cornerContainer = Instance.new("UICorner", container)
+    cornerContainer.CornerRadius = UDim.new(0, 10)
+    
+    local strokeContainer = Instance.new("UIStroke", container)
+    strokeContainer.Color = Colors.Primary
+    strokeContainer.Thickness = 1
+    
+    -- Label
+    local topLabel = Instance.new("TextLabel", container)
+    topLabel.Size = UDim2.new(1, -20, 0, 20)
+    topLabel.Position = UDim2.new(0, 10, 0, 5)
+    topLabel.Text = icon .. " " .. name .. ": " .. Config[configKey]
+    topLabel.TextColor3 = Colors.Text
+    topLabel.Font = Enum.Font.GothamBold
+    topLabel.TextSize = 11
+    topLabel.BackgroundTransparency = 1
+    topLabel.TextXAlignment = Enum.TextXAlignment.Left
+    
+    local descLabel = Instance.new("TextLabel", container)
+    descLabel.Size = UDim2.new(1, -20, 0, 15)
+    descLabel.Position = UDim2.new(0, 10, 0, 25)
+    descLabel.Text = description
+    descLabel.TextColor3 = Colors.TextDim
+    descLabel.Font = Enum.Font.Gotham
+    descLabel.TextSize = 8
+    descLabel.BackgroundTransparency = 1
+    descLabel.TextXAlignment = Enum.TextXAlignment.Left
+    
+    -- Slider Background
+    local sliderBg = Instance.new("Frame", container)
+    sliderBg.Size = UDim2.new(1, -20, 0, 8)
+    sliderBg.Position = UDim2.new(0, 10, 0, 50)
+    sliderBg.BackgroundColor3 = Colors.Darker
+    sliderBg.BorderSizePixel = 0
+    
+    local sliderBgStroke = Instance.new("UIStroke", sliderBg)
+    sliderBgStroke.Color = Colors.Primary
+    sliderBgStroke.Thickness = 1
+    
+    local sliderCorner = Instance.new("UICorner", sliderBg)
+    sliderCorner.CornerRadius = UDim.new(0, 4)
+    
+    -- Slider Fill
+    local sliderFill = Instance.new("Frame", sliderBg)
+    local startSize = (Config[configKey] - min) / (max - min)
+    sliderFill.Size = UDim2.new(startSize, 0, 1, 0)
+    sliderFill.BackgroundColor3 = Colors.Primary
+    sliderFill.BorderSizePixel = 0
+    
+    local fillCorner = Instance.new("UICorner", sliderFill)
+    fillCorner.CornerRadius = UDim.new(0, 4)
+    
+    -- Slider Trigger
+    local sliderButton = Instance.new("TextButton", sliderBg)
+    sliderButton.Size = UDim2.new(1, 0, 5, 0)
+    sliderButton.Position = UDim2.new(0, 0, -2, 0)
+    sliderButton.BackgroundTransparency = 1
+    sliderButton.Text = ""
+    
+    local dragging = false
+    sliderButton.MouseButton1Down:Connect(function()
+        dragging = true
+    end)
+    
+    RunService.RenderStepped:Connect(function()
+        if dragging then
+            local mouseX = UserInputService:GetMouseLocation().X
+            local barX = sliderBg.AbsolutePosition.X
+            local barWidth = sliderBg.AbsoluteSize.X
+            local percentage = math.clamp((mouseX - barX) / barWidth, 0, 1)
+            
+            local val = min + (percentage * (max - min))
+            Config[configKey] = math.round(val * 100) / 100
+            sliderFill.Size = UDim2.new(percentage, 0, 1, 0)
+            topLabel.Text = icon .. " " .. name .. ": " .. Config[configKey]
+        end
+    end)
+    
+    UserInputService.InputEnded:Connect(function(i)
+        if i.UserInputType == Enum.UserInputType.MouseButton1 then
+            dragging = false
+        end
+    end)
+    
+    return container
+end
+
+local function clearContentArea()
+    for _, child in pairs(ScrollFrame:GetChildren()) do
+        if child ~= UIListLayout then
+            child:Destroy()
+        end
+    end
+end
+
+local function createTab(tabName, icon, tabElements)
+    local tabBtn = Instance.new("TextButton", SidebarScroll)
+    tabBtn.Size = UDim2.new(1, -10, 0, 45)
+    tabBtn.Position = UDim2.new(0, 5, 0, 0)
+    tabBtn.BackgroundColor3 = Colors.Darker
+    tabBtn.TextColor3 = Colors.TextDim
+    tabBtn.Font = Enum.Font.GothamSemibold
+    tabBtn.TextSize = 11
+    tabBtn.Text = icon .. " " .. tabName
+    tabBtn.BorderSizePixel = 0
+    
+    local tabBtnCorner = Instance.new("UICorner", tabBtn)
+    tabBtnCorner.CornerRadius = UDim.new(0, 8)
+    
+    local tabBtnStroke = Instance.new("UIStroke", tabBtn)
+    tabBtnStroke.Color = Color3.new(1, 1, 1)
+    tabBtnStroke.Thickness = 0
+    
+    tabBtn.MouseButton1Click:Connect(function()
+        -- Desativa todas as abas
+        for _, btn in pairs(SidebarScroll:GetChildren()) do
+            if btn:IsA("TextButton") then
+                btn.BackgroundColor3 = Colors.Darker
+                btn.TextColor3 = Colors.TextDim
+                local stroke = btn:FindFirstChildOfClass("UIStroke")
+                if stroke then
+                    stroke.Thickness = 0
+                end
+            end
+        end
+        
+        -- Ativa a aba atual
+        tabBtn.BackgroundColor3 = Colors.Primary
+        tabBtn.TextColor3 = Colors.Text
+        tabBtnStroke.Thickness = 1.5
+        
+        -- Atualiza o header
+        HeaderLabel.Text = icon .. " " .. tabName
+        
+        -- Limpa o conteúdo anterior
+        clearContentArea()
+        
+        -- Adiciona os elementos da aba
+        for _, elem in pairs(tabElements) do
+            if elem.type == "label" then
+                createSectionLabel(elem.text)
+            elseif elem.type == "toggle" then
+                createToggleButton(elem.name, elem.icon, elem.configKey, elem.description)
+            elseif elem.type == "keybind" then
+                createKeybindButton(elem.name, elem.icon, elem.configKey, elem.description)
+            elseif elem.type == "slider" then
+                createSlider(elem.name, elem.icon, elem.min, elem.max, elem.configKey, elem.description)
+            end
+        end
+        
+        -- Atualiza o tamanho do canvas
+        task.wait(0.1)
+        ScrollFrame.CanvasSize = UDim2.new(0, 0, 0, UIListLayout.AbsoluteContentSize.Y + 20)
+    end)
+end
+
+-- === CRIAR TODAS AS ABAS ===
+
+-- ABA 1: AIMBOT
+createTab("Aimbot", "🎯", {
+    {type = "label", text = "Aimbot Settings"},
+    {type = "toggle", name = "Aimbot Master", icon = "🎯", configKey = "Aimbot", description = "Ativa o sistema de mira automática"},
+    {type = "keybind", name = "Aimbot Key", icon = "⌨️", configKey = "AimbotKeybind", description = "Clique para mapear"},
+    {type = "slider", name = "Smoothness", icon = "🎚️", min = 0.01, max = 1, configKey = "Smoothness", description = "Suavidade do movimento"}
+})
+
+-- ABA 2: VISUAL
+createTab("Visual", "👁️", {
+    {type = "label", text = "Visual Effects"},
+    {type = "toggle", name = "ESP Visual", icon = "👀", configKey = "ESP", description = "Destaque jogadores"}
+})
+
+-- ABA 3: HITBOX
+createTab("Hitbox", "📦", {
+    {type = "label", text = "Hitbox Settings"},
+    {type = "toggle", name = "Hitbox Expander", icon = "📦", configKey = "HitboxActive", description = "Expanda as hitboxes"},
+    {type = "slider", name = "Hitbox Size", icon = "📏", min = 2, max = 20, configKey = "HitboxSize", description = "Tamanho da hitbox"}
+})
+
+-- === ANIMAÇÃO DE ABERTURA ===
+task.spawn(function()
+    task.wait(0.3)
+    
+    -- Fade in do logo
+    for i = 0, 1, 0.08 do
+        AnimationLogo.TextTransparency = 1 - i
+        task.wait(0.02)
+    end
+    
+    task.wait(0.3)
+    
+    -- Fade in do texto
+    for i = 0, 1, 0.08 do
+        AnimationText.TextTransparency = 1 - i
+        task.wait(0.02)
+    end
+    
+    task.wait(0.3)
+    
+    -- Fade in da versão
+    for i = 0, 1, 0.08 do
+        AnimationVersion.TextTransparency = 1 - i
+        task.wait(0.02)
+    end
+    
+    task.wait(1)
+    
+    -- Fade out da animação overlay
+    for i = 0, 1, 0.1 do
+        AnimationOverlay.BackgroundTransparency = i
+        task.wait(0.03)
+    end
+    
+    AnimationOverlay:Destroy()
+    
+    -- Ativar primeira aba
+    local firstTab = SidebarScroll:GetChildren()[1]
+    if firstTab and firstTab:IsA("TextButton") then
+        firstTab.MouseButton1Click:Fire()
+    end
+end)
+
+-- --- LÓGICA HITBOX EXPANDER ---
+task.spawn(function()
+    while task.wait(0.5) do
+        if Config.HitboxActive then
+            for _, v in pairs(Players:GetPlayers()) do
+                if v ~= lp and v.Character and v.Character:FindFirstChild("HumanoidRootPart") then
+                    local hrp = v.Character.HumanoidRootPart
+                    hrp.Size = Vector3.new(Config.HitboxSize, Config.HitboxSize, Config.HitboxSize)
+                    hrp.Transparency = 0.5
+                    hrp.BrickColor = BrickColor.new("Cyan")
+                    hrp.CanCollide = false
+                end
+            end
+        else
+            for _, v in pairs(Players:GetPlayers()) do
+                if v ~= lp and v.Character and v.Character:FindFirstChild("HumanoidRootPart") then
+                    v.Character.HumanoidRootPart.Size = Vector3.new(2, 2, 1)
+                    v.Character.HumanoidRootPart.Transparency = 1
+                end
+            end
+        end
+    end
+end)
+
+-- --- LÓGICA AIMBOT / ESP ---
+local function getClosest()
+    local target, dist = nil, math.huge
+    for _, v in pairs(Players:GetPlayers()) do
+        if v ~= lp and v.Character and v.Character:FindFirstChild("Head") then
+            if v.Character.Humanoid.Health > 0 then
+                local screenPos, onScreen = cam:WorldToViewportPoint(v.Character.Head.Position)
+                if onScreen then
+                    local mag = (Vector2.new(mouse.X, mouse.Y) - Vector2.new(screenPos.X, screenPos.Y)).Magnitude
+                    if mag < dist then 
+                        dist = mag 
+                        target = v.Character.Head 
+                    end
+                end
+            end
+        end
+    end
+    return target
+end
+
+local function addESP(p)
+    p.CharacterAdded:Connect(function(char)
+        task.wait(1)
+        local hl = Instance.new("Highlight", char)
+        hl.FillColor = Colors.Primary
+        hl.OutlineColor = Colors.Accent
+        RunService.RenderStepped:Connect(function() hl.Enabled = Config.ESP end)
+    end)
+    if p.Character then
+        local hl = Instance.new("Highlight", p.Character)
+        hl.FillColor = Colors.Primary
+        hl.OutlineColor = Colors.Accent
+        RunService.RenderStepped:Connect(function() hl.Enabled = Config.ESP end)
+    end
+end
+
+for _, p in pairs(Players:GetPlayers()) do 
+    if p ~= lp then addESP(p) end 
+end
+Players.PlayerAdded:Connect(addESP)
+
+local aiming = false
+
+-- Sistema de keybind com suporte a mouse buttons
+UserInputService.InputBegan:Connect(function(i, p)
+    if p then return end
+    
+    if i.UserInputType == Enum.UserInputType.Keyboard then
+        local keyName = tostring(i.KeyCode):match("%.(.+)")
+        if keyName == Config.AimbotKeybind then 
+            aiming = true
+        elseif i.KeyCode == Enum.KeyCode.Delete then 
+            MainPanel.Visible = not MainPanel.Visible 
+        end
+    end
+end)
+
+UserInputService.InputEnded:Connect(function(i) 
+    if i.UserInputType == Enum.UserInputType.Keyboard then
+        local keyName = tostring(i.KeyCode):match("%.(.+)")
+        if keyName == Config.AimbotKeybind then 
+            aiming = false 
+        end
+    end
+end)
+
+-- Suporte direto para botões laterais do mouse (MB4 e MB5)
+mouse.Button4Down:Connect(function()
+    if Config.AimbotKeybind == "MB4" then
+        aiming = true
+    end
+end)
+
+mouse.Button4Up:Connect(function()
+    if Config.AimbotKeybind == "MB4" then
+        aiming = false
+    end
+end)
+
+mouse.Button5Down:Connect(function()
+    if Config.AimbotKeybind == "MB5" then
+        aiming = true
+    end
+end)
+
+mouse.Button5Up:Connect(function()
+    if Config.AimbotKeybind == "MB5" then
+        aiming = false
+    end
+end)
+
+RunService.RenderStepped:Connect(function()
+    if Config.Aimbot and aiming then
+        local target = getClosest()
+        if target then
+            cam.CFrame = cam.CFrame:Lerp(CFrame.new(cam.CFrame.Position, target.Position), Config.Smoothness)
+        end
+    end
+end)
+
+print("✅ HALO INTERNAL v7.0 carregado com sucesso!")
+print("📌 Keybind padrão: E")
+print("🖱️ Para mapear mouse: Clique no botão e pressione M4 ou M5")
