@@ -1,4 +1,4 @@
--- [[ HALO INTERNAL v7.0 - HUB COM SIDEBAR PROFISSIONAL + MOUSE BUTTONS V2 ]] --
+-- [[ HALO INTERNAL v7.0 - HUB COM SIDEBAR PROFISSIONAL ]] --
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
